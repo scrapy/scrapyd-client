@@ -318,6 +318,14 @@ To deploy to all targets, use the ``-a`` option::
 
    scrapyd-deploy -a -p <project>
 
+If your Scrapyd server uses HTTPS with a self-signed or otherwise untrusted certificate, you can disable certificate verification for that target. Use this with caution, as it makes the connection vulnerable to man-in-the-middle attacks:
+
+.. code-block:: ini
+
+   [deploy]
+   url = https://scrapyd.example.com/
+   verify = false
+
 While your target needs to be defined with its URL in ``scrapy.cfg``,
 you can use `netrc <https://www.gnu.org/software/inetutils/manual/html_node/The-_002enetrc-file.html>`__ for username and password, like so::
 

@@ -184,6 +184,28 @@ def test_deploy_httperror(content, expected, script_runner, conf_default_target)
         )
 
 
+def test_deploy_verify_default(script_runner, conf_default_target):
+    with patch("scrapyd_client.deploy.requests.post") as mocked:
+        mocked.return_value.status_code = 200
+        mocked.return_value.text = '{"status": "ok"}'
+
+        ret = script_runner.run(["scrapyd-deploy"])
+
+        assert ret.success
+        assert mocked.call_args.kwargs["verify"] is True
+
+
+def test_deploy_verify_false(script_runner, conf_target_verify_false):
+    with patch("scrapyd_client.deploy.requests.post") as mocked:
+        mocked.return_value.status_code = 200
+        mocked.return_value.text = '{"status": "ok"}'
+
+        ret = script_runner.run(["scrapyd-deploy"])
+
+        assert ret.success
+        assert mocked.call_args.kwargs["verify"] is False
+
+
 def test_deploy_urlerror(script_runner, conf_default_target):
     with patch("scrapyd_client.deploy.requests.post") as mocked:
         mocked.side_effect = requests.RequestException("content")

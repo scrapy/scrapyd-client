@@ -6,7 +6,7 @@ import json
 import requests
 
 from scrapyd_client.exceptions import ErrorResponse, MalformedResponse
-from scrapyd_client.utils import get_auth
+from scrapyd_client.utils import get_auth, get_verify
 
 DEFAULT_TARGET_URL = "http://localhost:6800"
 HEADERS = requests.utils.default_headers().copy()
@@ -16,10 +16,18 @@ HEADERS["User-Agent"] = "Scrapyd-client/2.0.3"
 class ScrapydClient:
     """ScrapydClient to interact with a Scrapyd instance."""
 
-    def __init__(self, url: str | None = None, username: str | None = None, password: str | None = None) -> None:
+    def __init__(
+        self,
+        url: str | None = None,
+        username: str | None = None,
+        password: str | None = None,
+        *,
+        verify: bool | str | None = None,
+    ) -> None:
         """Initialize ScrapydClient."""
         self.url = DEFAULT_TARGET_URL if url is None else url
         self.auth = get_auth(url=self.url, username=username, password=password)
+        self.verify = get_verify(verify)
 
     def projects(self, pattern: str = "*") -> list[str]:
         """
@@ -119,12 +127,16 @@ class ScrapydClient:
             params = {}
 
         return _process_response(
-            requests.get(f"{self.url}/{basename}.json", params=params, headers=HEADERS, auth=self.auth)
+            requests.get(
+                f"{self.url}/{basename}.json", params=params, headers=HEADERS, auth=self.auth, verify=self.verify
+            )
         )
 
     def _post(self, basename: str, data):
         return _process_response(
-            requests.post(f"{self.url}/{basename}.json", data=data, headers=HEADERS, auth=self.auth)
+            requests.post(
+                f"{self.url}/{basename}.json", data=data, headers=HEADERS, auth=self.auth, verify=self.verify
+            )
         )
 
 

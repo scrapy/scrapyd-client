@@ -29,6 +29,16 @@ def get_auth(url: str, username: str, password: str) -> HTTPBasicAuth | None:
         return None
 
 
+def get_verify(value: str | bool | None) -> bool:  # noqa: FBT001
+    """Interpret a target's ``verify`` config value as a boolean, defaulting to ``True``."""
+    if value is None or isinstance(value, bool):
+        return True if value is None else value
+    try:
+        return ConfigParser.BOOLEAN_STATES[str(value).strip().lower()]
+    except KeyError:
+        raise ValueError(f"Not a boolean: {value}") from None
+
+
 def get_config(use_closest=True):
     """Get Scrapy config file as a ConfigParser."""
     cfg = ConfigParser(interpolation=EnvInterpolation())
