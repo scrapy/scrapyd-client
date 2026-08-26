@@ -101,6 +101,18 @@ def conf_default_target(project):
 
 
 @pytest.fixture
+def conf_target_verify_false(project):
+    _write_conf_file(
+        """\
+        [deploy]
+        url = https://localhost:6800/
+        project = scrapydproject
+        verify = false
+    """
+    )
+
+
+@pytest.fixture
 def conf_named_targets(project):
     # target2 is deliberately before target 1, to test ordering.
     _write_conf_file(

@@ -1,6 +1,14 @@
 History
 -------
 
+Unreleased
+~~~~~~~~~~
+
+Added
+^^^^^
+
+- Targets can set ``verify = false`` in ``scrapy.cfg`` to disable SSL certificate verification, for Scrapyd servers using self-signed certificates. (#114)
+
 2.0.3 (2025-05-15)
 ~~~~~~~~~~~~~~~~~~
 

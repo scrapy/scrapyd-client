@@ -14,7 +14,7 @@ from requests.auth import HTTPBasicAuth
 from scrapy.utils.conf import closest_scrapy_cfg
 from scrapy.utils.project import inside_project
 
-from scrapyd_client.utils import _get_targets, get_auth, get_config
+from scrapyd_client.utils import _get_targets, get_auth, get_config, get_verify
 
 _SETUP_PY_TEMPLATE = """
 # Automatically created by: scrapyd-deploy
@@ -114,7 +114,7 @@ def _build_egg_and_deploy_target(target, version, opts):
     print(f'Deploying to project "{project}" in {url}', file=sys.stderr)
 
     # Upload egg.
-    kwargs = {}
+    kwargs = {"verify": get_verify(target.get("verify"))}
     if auth := get_auth(url=target["url"], username=target.get("username"), password=target.get("password", "")):
         kwargs["auth"] = HTTPBasicAuth(auth.username, auth.password)
 
