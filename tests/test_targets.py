@@ -15,15 +15,12 @@ def test_too_many_arguments(script_runner, project):
     ret = script_runner.run(["scrapyd-client", "targets", "extra"])
 
     assert ret.stdout == ""
-    assert_lines(
-        ret.stderr,
-        dedent(
-            """\
-            usage: scrapyd-client [-h] {deploy,targets,projects,schedule,spiders} ...
-            scrapyd-client: error: unrecognized arguments: extra
-            """
-        ),
+    expected = (
+        "usage: scrapyd-client [-h] "
+        "{deploy,targets,projects,daemonstatus,versions,jobs,cancel,delversion,delproject,schedule,spiders} ... "
+        "scrapyd-client: error: unrecognized arguments: extra"
     )
+    assert ret.stderr.split() == expected.split()
     assert not ret.success
 
 

@@ -1,3 +1,4 @@
+import json
 import sys
 from argparse import ArgumentParser
 from textwrap import indent
@@ -38,6 +39,37 @@ def projects(args):
 
     if projects := client.projects():
         print("\n".join(projects))
+
+
+def daemonstatus(args):
+    """Show the status of a Scrapyd instance."""
+    print(json.dumps(_get_client(args).daemonstatus()))
+
+
+def versions(args):
+    """List the deployed versions of a project."""
+    for version in _get_client(args).versions(args.project):
+        print(version)
+
+
+def jobs(args):
+    """List pending, running and finished jobs for a project."""
+    print(json.dumps(_get_client(args).jobs(args.project)))
+
+
+def cancel(args):
+    """Cancel a job in a project."""
+    print(json.dumps(_get_client(args).cancel(args.project, args.job)))
+
+
+def delversion(args):
+    """Delete a deployed version of a project."""
+    print(json.dumps(_get_client(args).delversion(args.project, args.version)))
+
+
+def delproject(args):
+    """Delete a project and all its deployed versions."""
+    print(json.dumps(_get_client(args).delproject(args.project)))
 
 
 def schedule(args):
@@ -88,9 +120,16 @@ def parse_cli_args(args):
     parser = subparsers.add_parser("targets", description=targets.__doc__)
     parser.set_defaults(action=targets)
 
-    parser = subparsers.add_parser("projects", description=projects.__doc__)
-    parser.set_defaults(action=projects)
-    parser.add_argument("-t", "--target", default="default", help="Specifies the target Scrapyd server by name.")
+    for command in (projects, daemonstatus, versions, jobs, cancel, delversion, delproject):
+        parser = subparsers.add_parser(command.__name__, description=command.__doc__)
+        parser.set_defaults(action=command)
+        parser.add_argument("-t", "--target", default="default", help="Specifies the target Scrapyd server by name.")
+        if command not in (projects, daemonstatus):
+            parser.add_argument("-p", "--project", required=True, help="Specifies a single project by name.")
+        if command is cancel:
+            parser.add_argument("job", help="The job ID to cancel.")
+        if command is delversion:
+            parser.add_argument("version", help="The version to delete.")
 
     parser = subparsers.add_parser("schedule", description=schedule.__doc__)
     parser.set_defaults(action=schedule)
