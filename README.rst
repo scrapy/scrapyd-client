@@ -248,6 +248,32 @@ Lists spiders of one or more projects::
    # lists all spiders from the 'knowledge' project
    scrapyd-client spiders -p knowledge
 
+daemonstatus, versions and jobs
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Check the daemon status, list the deployed versions of a project or inspect its jobs::
+
+   scrapyd-client daemonstatus
+   scrapyd-client versions -p knowledge
+   scrapyd-client jobs -p knowledge
+
+``versions`` prints one version per line. ``daemonstatus`` and ``jobs`` print the JSON response from Scrapyd.
+Use ``-t`` to select a named target, e.g. ``scrapyd-client jobs -t staging -p knowledge``.
+
+cancel, delversion and delproject
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use the job ID from ``jobs`` to cancel a job, or a version from ``versions`` to delete a deployment::
+
+   scrapyd-client cancel -p knowledge 6487ec79947edab326d6db28a2d86511e8247444
+   scrapyd-client delversion -p knowledge 1728047742
+
+To delete the project and all its versions::
+
+   scrapyd-client delproject -p knowledge
+
+These commands require an explicit project name and print the JSON response from Scrapyd.
+
 ScrapydClient
 -------------
 
